@@ -20,6 +20,16 @@ const nodeAlignSettings = [
         onChange: refresh
     },
     {
+        id: "NodeAlign.SelectionOffsetY",
+        name: "Toolbar Placement: Vertical Offset (relative units)",
+        type: "slider",
+        defaultValue: 0,
+        attrs: { min: -5000, max: 5000, step: 1 },
+        category: ["☲ NodeAlign", "NodeAlignment", "PlacementOffset"],
+        tooltip: "Vertical offset of the Selection-Relative toolbar from the midpoint of the selected nodes' top border, in relative (canvas) units (scales with zoom). Dragging the toolbar vertically updates this setting. The toolbar is always horizontally centered on the selection.",
+        onChange: refresh
+    },
+    {
         id: "NodeAlign.PositionMode",
         name: "Toolbar Placement (where it appears)",
         type: "combo",
@@ -29,27 +39,7 @@ const nodeAlignSettings = [
         ],
         defaultValue: "absolute",
         category: ["☲ NodeAlign", "NodeAlignment", "Placement"],
-        tooltip: "WHERE the alignment toolbar is placed.\nScreen Absolute: stays at the screen position where you last dragged it.\nSelection-Relative: hovers above the midpoint of the selection, shifted by the Selection-Relative Offset X/Y settings. In this mode dragging the toolbar only changes its vertical position; the vertical offset is saved in relative (canvas) units and scales with zoom, so it stays put relative to the nodes.\nDouble-clicking the toolbar resets placement, position and offsets.",
-        onChange: refresh
-    },
-    {
-        id: "NodeAlign.SelectionOffsetX",
-        name: "Selection-Relative Offset X (relative units)",
-        type: "slider",
-        defaultValue: 0,
-        attrs: { min: -5000, max: 5000, step: 1 },
-        category: ["☲ NodeAlign", "NodeAlignment", "SelectionOffsetX"],
-        tooltip: "Horizontal offset of the toolbar from the midpoint of the selected nodes' top border, in relative (canvas) units. Only used in Selection-Relative placement; change it here — dragging the toolbar is vertical-only.",
-        onChange: refresh
-    },
-    {
-        id: "NodeAlign.SelectionOffsetY",
-        name: "Selection-Relative Offset Y (relative units)",
-        type: "slider",
-        defaultValue: 0,
-        attrs: { min: -5000, max: 5000, step: 1 },
-        category: ["☲ NodeAlign", "NodeAlignment", "SelectionOffsetY"],
-        tooltip: "Vertical offset of the toolbar from the midpoint of the selected nodes' top border, in relative (canvas) units. Only used in Selection-Relative placement; dragging the toolbar vertically updates this setting.",
+        tooltip: "WHERE the alignment toolbar is placed.\nScreen Absolute: stays at the screen position where you last dragged it.\nSelection-Relative: the toolbar is horizontally centered over the selection and shifted vertically by the 'Toolbar Placement: Vertical Offset' setting. Dragging the toolbar in this mode only changes its vertical position; the offset is saved in relative (canvas) units and scales with zoom, so it stays put relative to the nodes.\nDouble-clicking the toolbar resets placement, position and offset.",
         onChange: refresh
     },
     {

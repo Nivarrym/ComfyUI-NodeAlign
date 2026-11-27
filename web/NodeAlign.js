@@ -329,11 +329,30 @@ const NodeAlignFull = {
         if (!this.toolbar) return;
         const mode = this.getSetting("NodeAlign.DisplayMode", "permanent");
         const count = this.getSelectedNodes().length;
-        const visible = mode === "permanent" || (mode === "on-select" && count >= 1);
+        const visible = !this.isModalOpen() && (mode === "permanent" || (mode === "on-select" && count >= 1));
         this.toolbar.style.display = visible ? "flex" : "none";
         this.updateButtonsDisabled(count);
         this.lastLeft = null;
         this.lastTop = null;
+    },
+
+    // The toolbar is a body-level fixed overlay, so without this it would draw
+    // on top of ComfyUI modal dialogs (settings, manager, etc.). Hide it while
+    // any modal is open and let the rAF tick bring it back afterwards.
+    isModalOpen() {
+        try {
+            const dialog = document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]');
+            if (dialog) {
+                const r = dialog.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) return true;
+            }
+            const mask = document.querySelector(".p-dialog-mask, .p-overlay-mask");
+            if (mask) {
+                const r = mask.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) return true;
+            }
+        } catch (err) { /* ignore */ }
+        return false;
     },
 
     updateButtonsDisabled(count) {
@@ -461,17 +480,15 @@ const NodeAlignFull = {
             return { left: l, top: t };
         };
 
-        // In Selection-Relative mode the toolbar sits at the selection base
-        // position (see selectionBasePosition) plus the user's offset settings.
-        // Offsets are stored in relative (canvas) units and scale with zoom, so
-        // the toolbar keeps the same position relative to the nodes.
+        // In Selection-Relative mode the toolbar is horizontally centered on the
+        // selection's top border and shifted vertically by the offset setting.
+        // The offset is stored in relative (canvas) units and scales with zoom,
+        // so the toolbar keeps the same position relative to the nodes.
         if (mode === "relative" && nodes.length > 0) {
             const base = this.selectionBasePosition(nodes, tbW, tbH);
             if (base) {
-                const scale = this.canvasScale();
-                const offX = (Number(this.getSetting("NodeAlign.SelectionOffsetX", 0)) || 0) * scale;
-                const offY = (Number(this.getSetting("NodeAlign.SelectionOffsetY", 0)) || 0) * scale;
-                return clampBox(base.left + offX, base.top + offY);
+                const offY = (Number(this.getSetting("NodeAlign.SelectionOffsetY", 0)) || 0) * this.canvasScale();
+                return clampBox(base.left, base.top + offY);
             }
         }
 
@@ -516,7 +533,7 @@ const NodeAlignFull = {
         if (!this.initialized || !this.toolbar) return;
         const displayMode = this.getSetting("NodeAlign.DisplayMode", "permanent");
         const nodes = this.getSelectedNodes();
-        const visible = displayMode === "permanent" || (displayMode === "on-select" && nodes.length >= 1);
+        const visible = !this.isModalOpen() && (displayMode === "permanent" || (displayMode === "on-select" && nodes.length >= 1));
 
         const wantDisplay = visible ? "flex" : "none";
         if (this.toolbar.style.display !== wantDisplay) {
@@ -566,14 +583,12 @@ const NodeAlignFull = {
         const rect = this.toolbar.getBoundingClientRect();
 
         // Selection-Relative mode: the toolbar only follows the pointer
-        // vertically; its X stays on the selection anchor (+ the X offset).
+        // vertically; its X always stays on the selection anchor.
         if (this.positionMode() === "relative") {
             const nodes = this.getSelectedNodes();
             const base = nodes.length > 0 ? this.selectionBasePosition(nodes, rect.width, rect.height) : null;
             if (base) {
-                const scale = this.canvasScale();
-                const offX = (Number(this.getSetting("NodeAlign.SelectionOffsetX", 0)) || 0) * scale;
-                const left = clamp(base.left + offX, 0, Math.max(0, window.innerWidth - rect.width));
+                const left = clamp(base.left, 0, Math.max(0, window.innerWidth - rect.width));
                 const top = clamp(d.origTop + dy, 0, Math.max(0, window.innerHeight - rect.height));
                 this.lastLeft = null;
                 this.lastTop = null;
@@ -607,7 +622,7 @@ const NodeAlignFull = {
         if (this.positionMode() === "relative") {
             // Selection-Relative mode: dragging is vertical-only and the drop
             // is stored as a vertical offset in relative (canvas) units, so it
-            // survives zoom changes. The X offset is left untouched.
+            // survives zoom changes.
             const nodes = this.getSelectedNodes();
             const base = nodes.length > 0 ? this.selectionBasePosition(nodes, rect.width, rect.height) : null;
             if (base) {
@@ -631,7 +646,6 @@ const NodeAlignFull = {
         this.position.leftPct = 50;
         this.position.topPct = 10;
         this.savePosition();
-        this.setSetting("NodeAlign.SelectionOffsetX", 0);
         this.setSetting("NodeAlign.SelectionOffsetY", 0);
         this.setSetting("NodeAlign.PositionMode", "absolute");
     },
@@ -644,7 +658,7 @@ const NodeAlignFull = {
             // Do not steal keys while typing in widgets or a dialog is open.
             const t = e.target;
             if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-            if (document.querySelector(".comfyui-dialog, .comfyui-lightbox, [role='dialog'][aria-modal='true']")) return;
+            if (this.isModalOpen() || document.querySelector(".comfyui-dialog, .comfyui-lightbox, [role='dialog'][aria-modal='true']")) return;
             if (!this.getSetting("NodeAlign.EnableAlignmentShortcuts", true)) return;
             if (this.getSelectedNodes().length < 2) return;
             const key = e.key.toLowerCase();
