@@ -16,7 +16,7 @@ const nodeAlignSettings = [
         ],
         defaultValue: "permanent",
         category: ["☲ NodeAlign", "NodeAlignment", "Visibility"],
-        tooltip: "Controls WHEN the alignment toolbar is visible. It does not control where the toolbar is placed — use Toolbar Placement for that.",
+        tooltip: "Controls WHEN the alignment toolbar is visible.\nPermanent: the toolbar stays on screen at all times. This option is only meaningful when the toolbar is not attached to the selection (Toolbar Placement = Screen Absolute); in Selection-Relative mode the toolbar follows the selection.\nThis setting does not control where the toolbar is placed — use Toolbar Placement for that.",
         onChange: refresh
     },
     {
