@@ -7,7 +7,7 @@ const refresh = () => {
 const nodeAlignSettings = [
     {
         id: "NodeAlign.DisplayMode",
-        name: "Node Alignment Toolbar Display Mode",
+        name: "Toolbar Visibility (when to show it)",
         type: "combo",
         options: [
             { value: "permanent", text: "Permanent" },
@@ -15,40 +15,41 @@ const nodeAlignSettings = [
             { value: "disabled", text: "Disabled" }
         ],
         defaultValue: "permanent",
-        category: ["☲ NodeAlign", "NodeAlignment", "DisplayMode"],
+        category: ["☲ NodeAlign", "NodeAlignment", "Visibility"],
+        tooltip: "Controls WHEN the alignment toolbar is visible. It does not control where the toolbar is placed — use Toolbar Placement for that.",
         onChange: refresh
     },
     {
         id: "NodeAlign.PositionMode",
-        name: "Toolbar Placement",
+        name: "Toolbar Placement (where it appears)",
         type: "combo",
         options: [
             { value: "absolute", text: "Screen Absolute (drag-and-drop)" },
-            { value: "relative", text: "Selection-Relative (drag-and-drop sets offsets)" }
+            { value: "relative", text: "Selection-Relative (drag moves it vertically only)" }
         ],
         defaultValue: "absolute",
-        category: ["☲ NodeAlign", "NodeAlignment", "Behavior"],
-        tooltip: "Screen Absolute: the toolbar stays at the screen position where you last dragged it.\nSelection-Relative: the toolbar hovers near your current selection, offset from the midpoint of the selection's top border by the Selection Offset X/Y settings — dragging the toolbar writes those offset settings.\nDouble-clicking the toolbar resets placement, position and offsets.",
+        category: ["☲ NodeAlign", "NodeAlignment", "Placement"],
+        tooltip: "WHERE the alignment toolbar is placed.\nScreen Absolute: stays at the screen position where you last dragged it.\nSelection-Relative: hovers above the midpoint of the selection, shifted by the Selection-Relative Offset X/Y settings. In this mode dragging the toolbar only changes its vertical position; the vertical offset is saved in relative (canvas) units and scales with zoom, so it stays put relative to the nodes.\nDouble-clicking the toolbar resets placement, position and offsets.",
         onChange: refresh
     },
     {
         id: "NodeAlign.SelectionOffsetX",
-        name: "Selection-Relative Offset X (px)",
+        name: "Selection-Relative Offset X (relative units)",
         type: "slider",
         defaultValue: 0,
         attrs: { min: -5000, max: 5000, step: 1 },
-        category: ["☲ NodeAlign", "NodeAlignment", "SelectionOffset"],
-        tooltip: "Horizontal offset (screen px) of the toolbar from the calculated position at the midpoint of the selected nodes' top border. Only used in Selection-Relative placement; dragging the toolbar updates this setting.",
+        category: ["☲ NodeAlign", "NodeAlignment", "SelectionOffsetX"],
+        tooltip: "Horizontal offset of the toolbar from the midpoint of the selected nodes' top border, in relative (canvas) units. Only used in Selection-Relative placement; change it here — dragging the toolbar is vertical-only.",
         onChange: refresh
     },
     {
         id: "NodeAlign.SelectionOffsetY",
-        name: "Selection-Relative Offset Y (px)",
+        name: "Selection-Relative Offset Y (relative units)",
         type: "slider",
         defaultValue: 0,
         attrs: { min: -5000, max: 5000, step: 1 },
-        category: ["☲ NodeAlign", "NodeAlignment", "SelectionOffset"],
-        tooltip: "Vertical offset (screen px) of the toolbar from the calculated position at the midpoint of the selected nodes' top border. Only used in Selection-Relative placement; dragging the toolbar updates this setting.",
+        category: ["☲ NodeAlign", "NodeAlignment", "SelectionOffsetY"],
+        tooltip: "Vertical offset of the toolbar from the midpoint of the selected nodes' top border, in relative (canvas) units. Only used in Selection-Relative placement; dragging the toolbar vertically updates this setting.",
         onChange: refresh
     },
     {
@@ -56,7 +57,7 @@ const nodeAlignSettings = [
         name: "Remember Toolbar Position",
         type: "boolean",
         defaultValue: true,
-        category: ["☲ NodeAlign", "NodeAlignment", "Behavior"],
+        category: ["☲ NodeAlign", "NodeAlignment", "RememberPosition"],
         tooltip: "Save the last dragged toolbar position and restore it on the next load."
     },
     {
@@ -64,7 +65,7 @@ const nodeAlignSettings = [
         name: "Always Reset Toolbar Position on Load",
         type: "boolean",
         defaultValue: false,
-        category: ["☲ NodeAlign", "NodeAlignment", "Behavior"],
+        category: ["☲ NodeAlign", "NodeAlignment", "ResetPositionOnLoad"],
         tooltip: "If enabled, the saved toolbar position is discarded on each load and the toolbar starts docked."
     },
     {

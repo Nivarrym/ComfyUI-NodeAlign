@@ -382,6 +382,13 @@ const NodeAlignFull = {
         return this.containerEl ? this.containerEl.getBoundingClientRect() : null;
     },
 
+    // Current graph zoom. Offsets in Selection-Relative mode are stored in
+    // relative/canvas units, so they are multiplied by this to get screen px.
+    canvasScale() {
+        const scale = Number(app.canvas?.ds?.scale);
+        return isFinite(scale) && scale > 0 ? scale : 1;
+    },
+
     // Canvas (world) coordinates -> client (viewport) coordinates.
     // LiteGraph maps graph coords as (x + ds.offset) * ds.scale relative to the
     // canvas element, so both the offset and the scale must be applied, in that
@@ -456,11 +463,14 @@ const NodeAlignFull = {
 
         // In Selection-Relative mode the toolbar sits at the selection base
         // position (see selectionBasePosition) plus the user's offset settings.
+        // Offsets are stored in relative (canvas) units and scale with zoom, so
+        // the toolbar keeps the same position relative to the nodes.
         if (mode === "relative" && nodes.length > 0) {
             const base = this.selectionBasePosition(nodes, tbW, tbH);
             if (base) {
-                const offX = Number(this.getSetting("NodeAlign.SelectionOffsetX", 0)) || 0;
-                const offY = Number(this.getSetting("NodeAlign.SelectionOffsetY", 0)) || 0;
+                const scale = this.canvasScale();
+                const offX = (Number(this.getSetting("NodeAlign.SelectionOffsetX", 0)) || 0) * scale;
+                const offY = (Number(this.getSetting("NodeAlign.SelectionOffsetY", 0)) || 0) * scale;
                 return clampBox(base.left + offX, base.top + offY);
             }
         }
@@ -554,6 +564,24 @@ const NodeAlignFull = {
             this.toolbar.classList.add("dragging");
         }
         const rect = this.toolbar.getBoundingClientRect();
+
+        // Selection-Relative mode: the toolbar only follows the pointer
+        // vertically; its X stays on the selection anchor (+ the X offset).
+        if (this.positionMode() === "relative") {
+            const nodes = this.getSelectedNodes();
+            const base = nodes.length > 0 ? this.selectionBasePosition(nodes, rect.width, rect.height) : null;
+            if (base) {
+                const scale = this.canvasScale();
+                const offX = (Number(this.getSetting("NodeAlign.SelectionOffsetX", 0)) || 0) * scale;
+                const left = clamp(base.left + offX, 0, Math.max(0, window.innerWidth - rect.width));
+                const top = clamp(d.origTop + dy, 0, Math.max(0, window.innerHeight - rect.height));
+                this.lastLeft = null;
+                this.lastTop = null;
+                this.applyLeftTop(left, top);
+                return;
+            }
+        }
+
         const left = clamp(d.origLeft + dx, 0, Math.max(0, window.innerWidth - rect.width));
         const top = clamp(d.origTop + dy, 0, Math.max(0, window.innerHeight - rect.height));
         this.lastLeft = null;
@@ -577,13 +605,14 @@ const NodeAlignFull = {
         const rect = this.toolbar.getBoundingClientRect();
 
         if (this.positionMode() === "relative") {
-            // Selection-Relative mode: the drag writes the offset settings —
-            // the drop position measured from the selection's top-border midpoint.
+            // Selection-Relative mode: dragging is vertical-only and the drop
+            // is stored as a vertical offset in relative (canvas) units, so it
+            // survives zoom changes. The X offset is left untouched.
             const nodes = this.getSelectedNodes();
             const base = nodes.length > 0 ? this.selectionBasePosition(nodes, rect.width, rect.height) : null;
             if (base) {
-                this.setSetting("NodeAlign.SelectionOffsetX", clamp(Math.round(rect.left - base.left), -5000, 5000));
-                this.setSetting("NodeAlign.SelectionOffsetY", clamp(Math.round(rect.top - base.top), -5000, 5000));
+                const offY = (rect.top - base.top) / this.canvasScale();
+                this.setSetting("NodeAlign.SelectionOffsetY", clamp(Math.round(offY), -5000, 5000));
             }
             // No selection at drop time: keep the current offsets.
             return;
