@@ -1,11 +1,12 @@
 [project]
 name = "ComfyUI-NodeAlign-Nivarrym"
 description = "Fork of ComfyUI-NodeAlign (by 1038lab) with fixed toolbar positioning and dragging for modern ComfyUI frontends. Maintained by Nivarrym."
-version = "1.1.0"
+version = "1.1.1"
 license = {file = "LICENSE"}
 
 [project.urls]
-Repository = "https://github.com/1038lab/ComfyUI-NodeAlign"
+Repository = "https://github.com/Nivarrym/ComfyUI-NodeAlign"
+Upstream = "https://github.com/1038lab/ComfyUI-NodeAlign"
 #  Used by Comfy Registry https://comfyregistry.org
 
 [tool.comfy]

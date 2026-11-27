@@ -36,7 +36,7 @@ const nodeAlignSettings = [
         name: "Selection-Relative Offset X (px)",
         type: "slider",
         defaultValue: 0,
-        attrs: { min: -400, max: 400, step: 1 },
+        attrs: { min: -5000, max: 5000, step: 1 },
         category: ["☲ NodeAlign", "NodeAlignment", "SelectionOffset"],
         tooltip: "Horizontal offset (screen px) of the toolbar from the calculated position at the midpoint of the selected nodes' top border. Only used in Selection-Relative placement; dragging the toolbar updates this setting.",
         onChange: refresh
@@ -46,7 +46,7 @@ const nodeAlignSettings = [
         name: "Selection-Relative Offset Y (px)",
         type: "slider",
         defaultValue: 0,
-        attrs: { min: -400, max: 400, step: 1 },
+        attrs: { min: -5000, max: 5000, step: 1 },
         category: ["☲ NodeAlign", "NodeAlignment", "SelectionOffset"],
         tooltip: "Vertical offset (screen px) of the toolbar from the calculated position at the midpoint of the selected nodes' top border. Only used in Selection-Relative placement; dragging the toolbar updates this setting.",
         onChange: refresh

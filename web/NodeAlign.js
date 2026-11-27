@@ -222,7 +222,7 @@ const NodeAlignFull = {
         else if (items instanceof Map) out.push(...items.values());
         else if (Array.isArray(items)) out.push(...items);
         else if (typeof items === "object") out.push(...Object.values(items));
-        return out.filter(n => n && n.pos && n.size && !n.isGroup && n.type !== "Group");
+        return out.filter(n => n && n.pos && n.size && typeof n.computeSize === "function");
     },
 
     // ---- Actions -----------------------------------------------------------
@@ -383,15 +383,24 @@ const NodeAlignFull = {
     },
 
     // Canvas (world) coordinates -> client (viewport) coordinates.
+    // LiteGraph maps graph coords as (x + ds.offset) * ds.scale relative to the
+    // canvas element, so both the offset and the scale must be applied, in that
+    // order. Prefer ComfyUI's own conversion (it also handles the element rect).
     toClient(x, y) {
         const canvas = app.canvas;
         const ds = canvas?.ds;
         if (!ds || !this.canvasEl) return null;
         const rect = this.canvasEl.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return null;
+        try {
+            if (typeof app.canvasPosToClientPos === "function") {
+                const p = app.canvasPosToClientPos([x, y]);
+                if (p && isFinite(p[0]) && isFinite(p[1])) return [p[0], p[1]];
+            }
+        } catch (err) { /* positionConversion only exists after app.setup() */ }
         return [
-            rect.left + ds.offset[0] + x * ds.scale,
-            rect.top + ds.offset[1] + y * ds.scale
+            rect.left + (x + ds.offset[0]) * ds.scale,
+            rect.top + (y + ds.offset[1]) * ds.scale
         ];
     },
 
@@ -401,12 +410,17 @@ const NodeAlignFull = {
     selectionBasePosition(nodes, tbW, tbH) {
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
         for (const n of nodes) {
-            const p = n.pos;
-            const s = n.size;
-            if (p[0] < minX) minX = p[0];
-            if (p[1] < minY) minY = p[1];
-            if (p[0] + s[0] > maxX) maxX = p[0] + s[0];
-            if (p[1] + s[1] > maxY) maxY = p[1] + s[1];
+            // node.boundingRect is the drawn box in graph coordinates and already
+            // includes the title bar above the node body (pos is the body top).
+            const br = n.boundingRect;
+            let x = n.pos[0], y = n.pos[1], w = n.size[0], h = n.size[1];
+            if (br && br.length >= 4 && isFinite(br[0]) && isFinite(br[1]) && br[2] > 0 && br[3] > 0) {
+                x = br[0]; y = br[1]; w = br[2]; h = br[3];
+            }
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x + w > maxX) maxX = x + w;
+            if (y + h > maxY) maxY = y + h;
         }
         const cx = (minX + maxX) / 2;
         const anchorTop = this.toClient(cx, minY);
@@ -568,8 +582,8 @@ const NodeAlignFull = {
             const nodes = this.getSelectedNodes();
             const base = nodes.length > 0 ? this.selectionBasePosition(nodes, rect.width, rect.height) : null;
             if (base) {
-                this.setSetting("NodeAlign.SelectionOffsetX", Math.round(rect.left - base.left));
-                this.setSetting("NodeAlign.SelectionOffsetY", Math.round(rect.top - base.top));
+                this.setSetting("NodeAlign.SelectionOffsetX", clamp(Math.round(rect.left - base.left), -5000, 5000));
+                this.setSetting("NodeAlign.SelectionOffsetY", clamp(Math.round(rect.top - base.top), -5000, 5000));
             }
             // No selection at drop time: keep the current offsets.
             return;
